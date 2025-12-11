@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏入口</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 页面切换动画 */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease forwards;
+        }
+        .page.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-900 text-white flex items-center justify-center overflow-hidden">
+<!-- 1. 初始入口页 -->
+<div id="entryPage" class="page active text-center">
+    <h1 class="text-4xl font-bold mb-8 text-blue-400">星际冒险</h1>
+    <button id="enterBtn" class="px-8 py-4 bg-blue-500 hover:bg-blue-600 rounded-lg text-xl transition-colors">
+        进入游戏
+    </button>
+</div>
+
+<!-- 2. 登录/注册选择页 -->
+<div id="choicePage" class="page text-center">
+    <h2 class="text-3xl font-bold mb-10">请选择操作</h2>
+    <div class="flex gap-8 justify-center">
+        <button id="registerBtn" class="px-8 py-4 bg-green-500 hover:bg-green-600 rounded-lg text-xl transition-colors">
+            注册账号
+        </button>
+        <button id="loginBtn" class="px-8 py-4 bg-purple-500 hover:bg-purple-600 rounded-lg text-xl transition-colors">
+            登录游戏
+        </button>
+    </div>
+</div>
+
+<!-- 3. 注册界面 -->
+<div id="registerPage" class="page w-full max-w-md">
+    <h2 class="text-3xl font-bold mb-8 text-green-400 text-center">账号注册</h2>
+    <form id="registerForm" class="space-y-6">
+        <div>
+            <label class="block mb-2 text-gray-300">游戏账号</label>
+            <input type="text" id="regAccount" class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white" placeholder="请输入账号" required>
+        </div>
+        <div>
+            <label class="block mb-2 text-gray-300">账号密码</label>
+            <input type="password" id="regPwd" class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white" placeholder="请输入密码" required>
+        </div>
+        <div class="flex gap-4">
+            <button type="button" id="backToChoice1" class="flex-1 px-4 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors">
+                返回
+            </button>
+            <button type="submit" class="flex-1 px-4 py-3 bg-green-500 hover:bg-green-600 rounded-lg transition-colors">
+                完成注册
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- 4. 登录界面 -->
+<div id="loginPage" class="page w-full max-w-md">
+    <h2 class="text-3xl font-bold mb-8 text-purple-400 text-center">账号登录</h2>
+    <form id="loginForm" class="space-y-6">
+        <div>
+            <label class="block mb-2 text-gray-300">游戏账号</label>
+            <input type="text" id="logAccount" class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white" placeholder="请输入账号" required>
+        </div>
+        <div>
+            <label class="block mb-2 text-gray-300">账号密码</label>
+            <input type="password" id="logPwd" class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white" placeholder="请输入密码" required>
+        </div>
+        <div class="flex gap-4">
+            <button type="button" id="backToChoice2" class="flex-1 px-4 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors">
+                返回
+            </button>
+            <button type="submit" class="flex-1 px-4 py-3 bg-purple-500 hover:bg-purple-600 rounded-lg transition-colors">
+                登录游戏
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // 页面切换控制
+    const entryPage = document.getElementById('entryPage');
+    const choicePage = document.getElementById('choicePage');
+    const registerPage = document.getElementById('registerPage');
+    const loginPage = document.getElementById('loginPage');
+
+    // 进入游戏按钮
+    document.getElementById('enterBtn').addEventListener('click', () => {
+        entryPage.classList.remove('active');
+        choicePage.classList.add('active');
+    });
+
+    // 注册/登录按钮
+    document.getElementById('registerBtn').addEventListener('click', () => {
+        choicePage.classList.remove('active');
+        registerPage.classList.add('active');
+    });
+    document.getElementById('loginBtn').addEventListener('click', () => {
+        choicePage.classList.remove('active');
+        loginPage.classList.add('active');
+    });
+
+    // 返回按钮
+    document.getElementById('backToChoice1').addEventListener('click', () => {
+        registerPage.classList.remove('active');
+        choicePage.classList.add('active');
+    });
+    document.getElementById('backToChoice2').addEventListener('click', () => {
+        loginPage.classList.remove('active');
+        choicePage.classList.add('active');
+    });
+
+    // 注册表单 - 对接Java接口
+    document.getElementById('registerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const account = document.getElementById('regAccount').value;
+        const password = document.getElementById('regPwd').value;
+
+        // 此处为对接Java程序的接口（示例用fetch发送请求）
+        fetch('http://你的Java后端地址/register', { // 替换为实际接口地址
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ account, password })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('注册成功！请登录');
+                    registerPage.classList.remove('active');
+                    loginPage.classList.add('active');
+                } else {
+                    alert('注册失败：' + data.msg);
+                }
+            })
+            .catch(err => alert('接口请求失败：' + err));
+    });
+
+    // 登录表单 - 对接Java接口
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const account = document.getElementById('logAccount').value;
+        const password = document.getElementById('logPwd').value;
+
+        // 此处为对接Java程序的接口（示例用fetch发送请求）
+        fetch('http://你的Java后端地址/login', { // 替换为实际接口地址
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ account, password })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('登录成功！即将进入游戏');
+                    // 登录成功后跳转游戏逻辑
+                } else {
+                    alert('登录失败：' + data.msg);
+                }
+            })
+            .catch(err => alert('接口请求失败：' + err));
+    });
+</script>
+</body>
+</html>
